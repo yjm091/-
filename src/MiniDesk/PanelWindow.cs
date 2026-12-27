@@ -43,21 +43,7 @@ public sealed class PanelWindow : Window
     {
         return new MenuItem { Header = title, Command = command, CommandParameter = parameter };
     }
-    private static ContextMenu WinterMenu()
-    {
-        var menu = new ContextMenu
-        {
-            Background = new SolidColorBrush(Color.FromRgb(24, 24, 24)),
-            Foreground = Brushes.White,
-            BorderBrush = new SolidColorBrush(Color.FromRgb(90, 90, 90)),
-            BorderThickness = new Thickness(1)
-        };
-        menu.Resources[SystemColors.HighlightBrushKey] = new SolidColorBrush(Color.FromRgb(65, 65, 65));
-        menu.Resources[SystemColors.HighlightTextBrushKey] = Brushes.White;
-        menu.Resources[SystemColors.MenuBrushKey] = new SolidColorBrush(Color.FromRgb(24, 24, 24));
-        menu.Resources[SystemColors.MenuTextBrushKey] = Brushes.White;
-        return menu;
-    }
+    private static ContextMenu WinterMenu() => BlackMenuTheme.Create();
     private ContextMenu PanelMenu()
     {
         var menu = WinterMenu();

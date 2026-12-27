@@ -42,6 +42,41 @@ internal static class Verify
         Directory.CreateDirectory(output);
         string root = Path.Combine(Path.GetTempPath(), "MiniDesk-verify-" + Guid.NewGuid().ToString("N"));
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        if (args.Contains("--menu-preview"))
+        {
+            int status = 0;
+            var menu = BlackMenuTheme.Create();
+            foreach (string title in new[] { "打开", "编辑名称", "更换图标", "从面板移除" })
+                menu.Items.Add(new System.Windows.Controls.MenuItem { Header = title });
+            menu.Items.Add(new System.Windows.Controls.Separator());
+            menu.Items.Add(new System.Windows.Controls.MenuItem { Header = "退出软件" });
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                try
+                {
+                    menu.UpdateLayout();
+                    if (((System.Windows.Controls.MenuItem)menu.Items[0]).Style == null)
+                        throw new Exception("Menu item style was not applied.");
+                    var bitmap = new RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth), (int)Math.Ceiling(menu.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(menu);
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    using var stream = File.Create(Path.Combine(output, "menu-preview.png"));
+                    encoder.Save(stream);
+                }
+                catch (Exception e) { Console.WriteLine(e); status = 1; }
+                finally { menu.IsOpen = false; app.Shutdown(); }
+            };
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint;
+            menu.HorizontalOffset = 100;
+            menu.VerticalOffset = 100;
+            timer.Start();
+            menu.IsOpen = true;
+            app.Run();
+            return status;
+        }
         if (args.Contains("--theme-preview"))
         {
             int status = 0;
