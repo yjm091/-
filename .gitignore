@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.tools/
+artifacts/*
+!artifacts/current/
+!artifacts/reports/
+!artifacts/data-template/
+/image_cleanup.png
